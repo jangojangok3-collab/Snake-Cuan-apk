@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Snake Cuan</title>
+<style>
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none;}
+  body{margin:0;background:#1e3f1a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;}
+  #hud{width:320px;display:flex;justify-content:space-between;font-size:16px;font-weight:bold;margin-bottom:8px;background:rgba(0,0,0,.35);padding:8px 12px;border-radius:10px;}
+  canvas{background:#2d5a27;border:4px solid #8bc34a;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.4);}
+  .btn-row{margin-top:10px;display:flex;gap:8px;width:320px;}
+  button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;color:#fff;}
+  #btnStart{background:#4caf50;}
+  #btnAd{background:#ff9800;}
+  .dpad{margin-top:12px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:6px;}
+  .dpad button{background:rgba(255,255,255,.2);font-size:20px;padding:0;}
+  .up{grid-column:2;grid-row:1;} .left{grid-column:1;grid-row:2;} .down{grid-column:2;grid-row:2;} .right{grid-column:3;grid-row:2;}
+  #msg{margin-top:8px;font-size:13px;color:#ffeb3b;min-height:18px;text-align:center;}
+</style>
+</head>
+<body>
+<div id="hud"><span>Skor: <b id="score">0</b></span><span>Koin: <b id="coins">0</b></span></div>
+<canvas id="game" width="320" height="320"></canvas>
+<div class="btn-row">
+  <button id="btnStart" onclick="startGame()">Mulai Main</button>
+  <button id="btnAd" onclick="watchAd()">+50 Koin (Iklan)</button>
+</div>
+<div class="dpad">
+  <button class="up" onclick="setDir(0,-1)">▲</button>
+  <button class="left" onclick="setDir(-1,0)">◀</button>
+  <button class="down" onclick="setDir(0,1)">▼</button>
+  <button class="right" onclick="setDir(1,0)">▶</button>
+</div>
+<div id="msg"></div>
+<script>
+  const c=document.getElementById('game'),ctx=c.getContext('2d');
+  const box=20,N=16;
+  let snake,dir,nextDir,food,score=0,coins=parseInt(localStorage.getItem('sc_coins')||'0'),loop,running=false;
+  document.getElementById('coins').textContent=coins;
+
+  function setMsg(t){document.getElementById('msg').textContent=t;}
+  function saveCoins(){localStorage.setItem('sc_coins',coins);document.getElementById('coins').textContent=coins;}
+  function randFood(){
+    food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};
+    if(snake.some(s=>s.x===food.x&&s.y===food.y))randFood();
+  }
+  function startGame(){
+    clearInterval(loop);
+    snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];
+    dir={x:1,y:0};nextDir={x:1,y:0};score=0;running=true;
+    document.getElementById('score').textContent=0;
+    setMsg('Makan apel untuk dapat koin!');
+    randFood();draw();
+    loop=setInterval(tick,160);
+  }
+  function setDir(x,y){
+    if(x===-dir.x&&y===-dir.y)return;
+    nextDir={x,y};
+  }
+  function tick(){
+    dir=nextDir;
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.x>=N||head.y<0||head.y>=N||snake.some(s=>s.x===head.x&&s.y===head.y)){
+      clearInterval(loop);running=false;
+      setMsg('Game Over! Skor: '+score+' — Tonton iklan untuk +50 koin.');
+      return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      score+=10;coins+=5;
+      document.getElementById('score').textContent=score;
+      saveCoins();randFood();
+    }else{snake.pop();}
+    draw();
+  }
+  function draw(){
+    ctx.fillStyle='#2d5a27';ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='#ff5252';ctx.beginPath();
+    ctx.arc(food.x*box+box/2,food.y*box+box/2,box/2-2,0,Math.PI*2);ctx.fill();
+    snake.forEach((s,i)=>{
+      ctx.fillStyle=i===0?'#cddc39':'#8bc34a';
+      ctx.fillRect(s.x*box+1,s.y*box+1,box-2,box-2);
+    });
+  }
+  function watchAd(){
+    if(window.AndroidBridge&&typeof window.AndroidBridge.showRewardedAd==='function'){
+      setMsg('Memuat iklan...');
+      window.AndroidBridge.showRewardedAd();
+    }else{
+      setMsg('Mode uji: iklan hanya aktif di APK Android.');
+    }
+  }
+  window.onAdRewarded=function(){
+    coins+=50;saveCoins();
+    setMsg('Berhasil! +50 Koin masuk.');
+  };
+  window.onAdFailed=function(m){setMsg(m||'Gagal menampilkan iklan.');};
+  startGame();
+</script>
+</body>
+</html>
