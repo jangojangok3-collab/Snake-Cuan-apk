@@ -1,102 +1,910 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Snake Cuan</title>
-<style>
-  *{box-sizing:border-box;user-select:none;-webkit-user-select:none;}
-  body{margin:0;background:#1e3f1a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;}
-  #hud{width:320px;display:flex;justify-content:space-between;font-size:16px;font-weight:bold;margin-bottom:8px;background:rgba(0,0,0,.35);padding:8px 12px;border-radius:10px;}
-  canvas{background:#2d5a27;border:4px solid #8bc34a;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.4);}
-  .btn-row{margin-top:10px;display:flex;gap:8px;width:320px;}
-  button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;color:#fff;}
-  #btnStart{background:#4caf50;}
-  #btnAd{background:#ff9800;}
-  .dpad{margin-top:12px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:6px;}
-  .dpad button{background:rgba(255,255,255,.2);font-size:20px;padding:0;}
-  .up{grid-column:2;grid-row:1;} .left{grid-column:1;grid-row:2;} .down{grid-column:2;grid-row:2;} .right{grid-column:3;grid-row:2;}
-  #msg{margin-top:8px;font-size:13px;color:#ffeb3b;min-height:18px;text-align:center;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Snake Cuan - Hutan Cerah</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-user-select: none; user-select: none; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      color: #fff;
+      touch-action: none;
+      /* Background pemandangan hutan cerah menyatu penuh */
+      background-color: #2d5a27;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(254, 249, 195, 0.72) 0%, rgba(163, 230, 53, 0.25) 28%, rgba(0, 0, 0, 0) 60%),
+        linear-gradient(180deg, rgba(163, 230, 53, 0.18) 0%, rgba(34, 197, 94, 0.12) 45%, rgba(20, 83, 45, 0.35) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef9c3'/%3E%3Cstop offset='28%25' stop-color='%23bef264'/%3E%3Cstop offset='65%25' stop-color='%234ade80'/%3E%3Cstop offset='100%25' stop-color='%23166534'/%3E%3C/linearGradient%3E%3ClinearGradient id='ray' x1='0.5' y1='0' x2='0.5' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fefce8' stop-opacity='0.55'/%3E%3Cstop offset='100%25' stop-color='%23fefce8' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='1200' fill='url(%23sky)'/%3E%3Cpolygon points='350,0 450,0 620,1200 180,1200' fill='url(%23ray)'/%3E%3Cpolygon points='200,0 290,0 420,1200 50,1200' fill='url(%23ray)'/%3E%3Cpolygon points='510,0 600,0 780,1200 410,1200' fill='url(%23ray)'/%3E%3Cg fill='%2322543d' opacity='0.35'%3E%3Crect x='90' y='0' width='36' height='950'/%3E%3Crect x='220' y='0' width='26' height='900'/%3E%3Crect x='540' y='0' width='28' height='920'/%3E%3Crect x='670' y='0' width='40' height='980'/%3E%3C/g%3E%3Cg fill='%2314532d' opacity='0.55'%3E%3Crect x='20' y='0' width='58' height='1100'/%3E%3Crect x='150' y='0' width='32' height='1000'/%3E%3Crect x='610' y='0' width='34' height='1020'/%3E%3Crect x='720' y='0' width='64' height='1150'/%3E%3C/g%3E%3Cg fill='%233f2e1d' opacity='0.72'%3E%3Cpath d='M0,0 L70,0 L55,600 L95,1200 L0,1200 Z'/%3E%3Cpath d='M800,0 L725,0 L745,620 L690,1200 L800,1200 Z'/%3E%3C/g%3E%3Cg fill='%2315803d'%3E%3Ccircle cx='120' cy='60' r='130' opacity='0.7'/%3E%3Ccircle cx='680' cy='70' r='140' opacity='0.7'/%3E%3Ccircle cx='300' cy='20' r='90' opacity='0.5'/%3E%3Ccircle cx='500' cy='30' r='95' opacity='0.5'/%3E%3C/g%3E%3Cg fill='%2322c55e' opacity='0.65'%3E%3Ccircle cx='40' cy='1160' r='130'/%3E%3Ccircle cx='180' cy='1190' r='110'/%3E%3Ccircle cx='640' cy='1185' r='115'/%3E%3Ccircle cx='770' cy='1150' r='135'/%3E%3C/g%3E%3Cpath d='M330,1200 Q370,960 390,820 Q415,960 470,1200 Z' fill='%23d6b482' opacity='0.82'/%3E%3Cpath d='M355,1200 Q382,980 395,850 Q412,980 445,1200 Z' fill='%23e7cfa6' opacity='0.6'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Layout Default: VERTIKAL (Portrait) */
+    .app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 14px) 10px;
+      gap: 10px;
+    }
+
+    .board-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 2px;
+    }
+
+    /* Papan game transparan menyatu dengan background hutan, garis hijau tetap */
+    .board {
+      width: min(92vw, 44dvh);
+      height: min(92vw, 44dvh);
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      background: rgba(11, 26, 18, 0.28);
+      backdrop-filter: blur(1px);
+      border: 3px solid #10b981;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+      position: relative;
+    }
+
+    /* Tombol Mulai di tengah papan */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 26, 18, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      gap: 10px;
+    }
+    .start-overlay.hidden {
+      display: none;
+    }
+    .btn-start-center {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: 2px solid #34d399;
+      padding: 14px 36px;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    }
+    .btn-start-center:active {
+      transform: scale(0.95);
+    }
+
+    .side-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 34, 24, 0.55);
+      backdrop-filter: blur(4px);
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #10b981;
+      gap: 6px;
+    }
+    .stat { text-align: center; }
+    .stat small { color: #d1fae5; font-size: 10px; display: block; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+    .stat strong { font-size: 15px; color: #facc15; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-music {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1.5px solid #34d399;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-music.off {
+      background: rgba(51, 65, 85, 0.6);
+      border-color: #64748b;
+      opacity: 0.8;
+    }
+    .btn-wd {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .info-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 1px 8px;
+      color: #f8fafc;
+      font-weight: bold;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    }
+
+    /* Kotak Analog / D-Pad */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      grid-template-rows: repeat(2, 60px);
+      gap: 9px;
+      justify-content: center;
+      margin: 4px auto 0 auto;
+      padding: 10px 12px;
+      background: rgba(11, 26, 18, 0.30);
+      backdrop-filter: blur(2px);
+      border: 2.5px solid #10b981;
+      border-radius: 18px;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.30);
+    }
+    .ctrl-btn {
+      background: rgba(15, 34, 24, 0.42);
+      border: 2px solid #10b981;
+      color: #6ee7b7;
+      border-radius: 14px;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    }
+    .ctrl-btn:active { background: #10b981; color: #0b1120; border-color: #34d399; }
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+
+    /* Bagian Kotak Hadiah / Peti — DIPERBESAR & DITEMPATKAN DI PALING BAWAH */
+    .chest-panel {
+      width: 100%;
+      background: rgba(11, 26, 18, 0.56);
+      backdrop-filter: blur(5px);
+      border: 2.5px solid #10b981;
+      border-radius: 16px;
+      padding: 12px 12px;
+      margin-top: auto;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.32);
+    }
+    .chest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #d1fae5;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    }
+    .chest-header span strong {
+      color: #facc15;
+    }
+    .chest-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .chest-box {
+      background: rgba(15, 34, 24, 0.72);
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .chest-box:active { transform: scale(0.95); }
+    .chest-box .icon { font-size: 28px; line-height: 1.1; }
+    .chest-box .target { font-size: 12px; color: #e2e8f0; font-weight: bold; }
+    .chest-box .reward { font-size: 12px; color: #facc15; font-weight: bold; }
+    .chest-box .status { font-size: 11px; color: #cbd5e1; font-weight: bold; }
+
+    .chest-box.ready {
+      border-color: #facc15;
+      background: rgba(161, 98, 7, 0.50);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.60);
+      animation: pulse 1.2s infinite;
+    }
+    .chest-box.ready .status { color: #fef08a; font-weight: bold; }
+    .chest-box.claimed {
+      border-color: #10b981;
+      opacity: 0.75;
+    }
+    .chest-box.claimed .status { color: #6ee7b7; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Layout Otomatis: MIRING (Landscape) */
+    @media (orientation: landscape) {
+      .app {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        padding: 8px 12px;
+        gap: 14px;
+      }
+      .board-wrap {
+        flex: none;
+        width: auto;
+        height: 100%;
+        margin-top: 0;
+      }
+      .board {
+        width: min(92dvh, 52vw);
+        height: min(92dvh, 52vw);
+      }
+      .side-panel {
+        flex: 1;
+        height: 100%;
+        max-width: 340px;
+        justify-content: center;
+        gap: 10px;
+      }
+      .controls {
+        grid-template-columns: repeat(3, 66px);
+        grid-template-rows: repeat(2, 54px);
+      }
+      .chest-panel {
+        max-width: 340px;
+        margin-top: 0;
+      }
+    }
+
+    .cell {
+      border: 1px solid rgba(167, 243, 208, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .snake-body {
+      background: #10b981;
+      border-radius: 30%;
+      margin: 1px;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+    }
+    .snake-head {
+      background: #34d399;
+      border-radius: 35%;
+      margin: 0.5px;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: bold;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+    .food-normal {
+      background: #ef4444;
+      border-radius: 50%;
+      margin: 14%;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+    }
+    .food-gold {
+      background: #facc15;
+      border-radius: 50%;
+      margin: 12%;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal.active { display: flex; }
+    .modal-card {
+      background: #1e293b;
+      width: 100%;
+      max-width: 330px;
+      padding: 18px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .modal-card h2 { margin-bottom: 8px; color: #facc15; }
+    .modal-card p { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
+    .modal-card input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .btn-primary { background: #22c55e; color: #fff; }
+    .btn-ad { background: #f59e0b; color: #111; }
+    .btn-close { background: #475569; color: #fff; }
+    .ad-box {
+      background: #0f172a;
+      border: 2px dashed #f59e0b;
+      padding: 20px 10px;
+      border-radius: 10px;
+      margin: 10px 0;
+      color: #fde68a;
+    }
+    .history {
+      text-align: left;
+      max-height: 100px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 10px;
+      border-top: 1px solid #334155;
+      padding-top: 8px;
+    }
+  </style>
 </head>
 <body>
-<div id="hud"><span>Skor: <b id="score">0</b></span><span>Koin: <b id="coins">0</b></span></div>
-<canvas id="game" width="320" height="320"></canvas>
-<div class="btn-row">
-  <button id="btnStart" onclick="startGame()">Mulai Main</button>
-  <button id="btnAd" onclick="watchAd()">+50 Koin (Iklan)</button>
-</div>
-<div class="dpad">
-  <button class="up" onclick="setDir(0,-1)">▲</button>
-  <button class="left" onclick="setDir(-1,0)">◀</button>
-  <button class="down" onclick="setDir(0,1)">▼</button>
-  <button class="right" onclick="setDir(1,0)">▶</button>
-</div>
-<div id="msg"></div>
-<script>
-  const c=document.getElementById('game'),ctx=c.getContext('2d');
-  const box=20,N=16;
-  let snake,dir,nextDir,food,score=0,coins=parseInt(localStorage.getItem('sc_coins')||'0'),loop,running=false;
-  document.getElementById('coins').textContent=coins;
 
-  function setMsg(t){document.getElementById('msg').textContent=t;}
-  function saveCoins(){localStorage.setItem('sc_coins',coins);document.getElementById('coins').textContent=coins;}
-  function randFood(){
-    food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};
-    if(snake.some(s=>s.x===food.x&&s.y===food.y))randFood();
+<div class="app">
+  <div class="side-panel">
+    <div class="top-bar">
+      <div class="stat">
+        <small>KOIN</small>
+        <strong id="coinText">0</strong>
+      </div>
+      <div class="stat">
+        <small>SALDO (Rp)</small>
+        <strong id="rpText">Rp0</strong>
+      </div>
+      <div class="top-actions">
+        <button class="btn-music" id="btnMusic" onclick="toggleMusic()" title="Musik On/Off">🔊</button>
+        <button class="btn-wd" onclick="openWithdraw()">Tarik DANA</button>
+      </div>
+    </div>
+
+    <div class="info-bar">
+      <span>Level: <strong id="levelText">1</strong></span>
+      <span>Skor: <strong id="scoreText">0</strong></span>
+      <span>Best: <strong id="bestText">0</strong></span>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+    <div class="start-overlay" id="startOverlay">
+      <button class="btn-start-center" onclick="startGame()">MULAI</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn up" ontouchstart="setDir(0,-1); return false;" onclick="setDir(0,-1)">▲</button>
+    <button class="ctrl-btn left" ontouchstart="setDir(-1,0); return false;" onclick="setDir(-1,0)">◀</button>
+    <button class="ctrl-btn down" ontouchstart="setDir(0,1); return false;" onclick="setDir(0,1)">▼</button>
+    <button class="ctrl-btn right" ontouchstart="setDir(1,0); return false;" onclick="setDir(1,0)">▶</button>
+  </div>
+
+  <!-- Panel Kotak Hadiah / Peti -->
+  <div class="chest-panel">
+    <div class="chest-header">
+      <span>🎁 Peti Hadiah Iklan</span>
+      <span>Iklan ditonton: <strong id="adCountText">0</strong>x</span>
+    </div>
+    <div class="chest-grid" id="chestGrid"></div>
+  </div>
+</div>
+
+<!-- Modal Iklan / Game Over -->
+<div class="modal" id="adModal">
+  <div class="modal-card">
+    <h2>Game Over!</h2>
+    <p id="adDesc">Tonton iklan untuk bonus +11.000 Koin (Rp23)!</p>
+    <div class="ad-box">
+      <div id="adStatus">Siap memutar iklan...</div>
+      <div id="adTimer" style="font-size:22px;font-weight:bold;margin-top:6px;"></div>
+    </div>
+    <button class="btn btn-ad" id="btnWatchAd" onclick="startAd()">▶ Tonton Iklan (+11.000 Koin)</button>
+    <button class="btn btn-close" id="btnSkipAd" style="display:none;" onclick="claimAndPrepare()">Klaim Koin</button>
+  </div>
+</div>
+
+<!-- Modal Penarikan DANA -->
+<div class="modal" id="wdModal">
+  <div class="modal-card">
+    <h2>Penarikan ke DANA</h2>
+    <p>Kurs: <b>11.000 Koin = Rp23</b><br>Saldo: <b id="wdRpText">Rp0</b> (<span id="wdCoinText">0</span> koin)</p>
+    <input type="tel" id="danaNumber" placeholder="Nomor DANA (08xxxxxxxxxx)">
+    <input type="number" id="wdAmount" placeholder="Jumlah Rupiah (min. Rp23)">
+    <button class="btn btn-primary" onclick="submitWithdraw()">Ajukan Tarik DANA</button>
+    <button class="btn btn-close" onclick="closeWithdraw()">Tutup</button>
+    <div class="history" id="wdHistory"></div>
+  </div>
+</div>
+
+<script>
+  var GRID = 15;
+  var COIN_NUM = 23;
+  var COIN_DEN = 11000;
+
+  // Konfigurasi Kotak Hadiah / Peti
+  var CHESTS = [
+    { id: 0, target: 15, rp: 230 },
+    { id: 1, target: 25, rp: 300 },
+    { id: 2, target: 35, rp: 450 },
+    { id: 3, target: 45, rp: 550 }
+  ];
+
+  // =========================
+  // MUSIK & EFEK SUARA (Web Audio API - 100% Offline)
+  // =========================
+  var audioCtx = null;
+  var musicEnabled = true;
+  var bgmTimer = null;
+  var bgmStep = 0;
+
+  // Melodi ceria bernuansa hutan / game santai (frekuensi Hz)
+  var MELODY = [
+    523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+    523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33
+  ];
+  var BASS = [
+    130.81, 0, 196.00, 0, 146.83, 0, 220.00, 0,
+    130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0
+  ];
+
+  function initAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
   }
-  function startGame(){
-    clearInterval(loop);
-    snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];
-    dir={x:1,y:0};nextDir={x:1,y:0};score=0;running=true;
-    document.getElementById('score').textContent=0;
-    setMsg('Makan apel untuk dapat koin!');
-    randFood();draw();
-    loop=setInterval(tick,160);
+
+  function playTone(freq, duration, type, vol) {
+    if (!musicEnabled || !audioCtx || freq <= 0) return;
+    try {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
   }
-  function setDir(x,y){
-    if(x===-dir.x&&y===-dir.y)return;
-    nextDir={x,y};
+
+  function startBGM() {
+    initAudio();
+    if (!musicEnabled || bgmTimer) return;
+    bgmTimer = setInterval(function() {
+      if (!musicEnabled || !audioCtx) return;
+      var mFreq = MELODY[bgmStep % MELODY.length];
+      var bFreq = BASS[bgmStep % BASS.length];
+      playTone(mFreq, 0.22, 'triangle', 0.045);
+      if (bFreq > 0) playTone(bFreq, 0.32, 'sine', 0.05);
+      bgmStep++;
+    }, 260);
   }
-  function tick(){
-    dir=nextDir;
-    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-    if(head.x<0||head.x>=N||head.y<0||head.y>=N||snake.some(s=>s.x===head.x&&s.y===head.y)){
-      clearInterval(loop);running=false;
-      setMsg('Game Over! Skor: '+score+' — Tonton iklan untuk +50 koin.');
-      return;
+
+  function stopBGM() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function sfxEat(isGold) {
+    if (isGold) {
+      playTone(880, 0.09, 'sine', 0.12);
+      setTimeout(function() { playTone(1174.66, 0.16, 'sine', 0.12); }, 70);
+    } else {
+      playTone(587.33, 0.08, 'triangle', 0.10);
+      setTimeout(function() { playTone(783.99, 0.12, 'triangle', 0.10); }, 55);
+    }
+  }
+
+  function sfxGameOver() {
+    playTone(392.00, 0.18, 'sawtooth', 0.07);
+    setTimeout(function() { playTone(329.63, 0.18, 'sawtooth', 0.07); }, 140);
+    setTimeout(function() { playTone(261.63, 0.35, 'sawtooth', 0.07); }, 280);
+  }
+
+  function sfxChest() {
+    playTone(523.25, 0.10, 'triangle', 0.12);
+    setTimeout(function() { playTone(659.25, 0.10, 'triangle', 0.12); }, 80);
+    setTimeout(function() { playTone(783.99, 0.12, 'triangle', 0.12); }, 160);
+    setTimeout(function() { playTone(1046.50, 0.28, 'triangle', 0.13); }, 240);
+  }
+
+  function toggleMusic() {
+    musicEnabled = !musicEnabled;
+    var btn = document.getElementById('btnMusic');
+    if (musicEnabled) {
+      btn.textContent = '🔊';
+      btn.classList.remove('off');
+      initAudio();
+      if (isRunning && !isOver) startBGM();
+    } else {
+      btn.textContent = '🔇';
+      btn.classList.add('off');
+      stopBGM();
+    }
+  }
+
+  // =========================
+  // LOGIKA GAME
+  // =========================
+  var boardEl = document.getElementById('board');
+  var startOverlay = document.getElementById('startOverlay');
+  var cells = [];
+  for (var i = 0; i < GRID * GRID; i++) {
+    var d = document.createElement('div');
+    d.className = 'cell';
+    boardEl.appendChild(d);
+    cells.push(d);
+  }
+
+  var snake = [];
+  var dir = { x: 1, y: 0 };
+  var nextDir = { x: 1, y: 0 };
+  var food = { x: 10, y: 7, gold: false };
+  var score = 0;
+  var level = 1;
+  var best = 0;
+  var coins = 0;
+  var adCount = 0;
+  var claimedChests = [];
+  var historyList = [];
+  var timerId = null;
+  var isRunning = false;
+  var isOver = false;
+  var adDone = false;
+
+  try {
+    best = parseInt(localStorage.getItem('snake_best') || '0', 10);
+    coins = parseInt(localStorage.getItem('snake_coins') || '0', 10);
+    adCount = parseInt(localStorage.getItem('snake_ads') || '0', 10);
+    claimedChests = JSON.parse(localStorage.getItem('snake_claimed') || '[]');
+    historyList = JSON.parse(localStorage.getItem('snake_history') || '[]');
+  } catch (e) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem('snake_best', String(best));
+      localStorage.setItem('snake_coins', String(coins));
+      localStorage.setItem('snake_ads', String(adCount));
+      localStorage.setItem('snake_claimed', JSON.stringify(claimedChests));
+      localStorage.setItem('snake_history', JSON.stringify(historyList));
+    } catch (e) {}
+  }
+
+  function coinsToRp(c) {
+    return Math.floor((c * COIN_NUM) / COIN_DEN);
+  }
+
+  function updateUI() {
+    document.getElementById('coinText').textContent = coins.toLocaleString('id-ID');
+    document.getElementById('rpText').textContent = 'Rp' + coinsToRp(coins).toLocaleString('id-ID');
+    document.getElementById('levelText').textContent = level;
+    document.getElementById('scoreText').textContent = score;
+    document.getElementById('bestText').textContent = best;
+    document.getElementById('adCountText').textContent = adCount;
+    renderChests();
+  }
+
+  function renderChests() {
+    var grid = document.getElementById('chestGrid');
+    grid.innerHTML = '';
+    for (var i = 0; i < CHESTS.length; i++) {
+      var ch = CHESTS[i];
+      var claimed = claimedChests.indexOf(ch.id) !== -1;
+      var ready = !claimed && adCount >= ch.target;
+      var div = document.createElement('div');
+      div.className = 'chest-box' + (claimed ? ' claimed' : (ready ? ' ready' : ''));
+      div.innerHTML =
+        '<div class="icon">' + (claimed ? '📭' : (ready ? '🎁' : '🔒')) + '</div>' +
+        '<div class="target">' + ch.target + 'x Iklan</div>' +
+        '<div class="reward">+Rp' + ch.rp + '</div>' +
+        '<div class="status">' + (claimed ? 'Diklaim' : (ready ? 'KLAIM!' : adCount + '/' + ch.target)) + '</div>';
+      (function(cItem, isReady) {
+        div.onclick = function() { if (isReady) claimChest(cItem); };
+      })(ch, ready);
+      grid.appendChild(div);
+    }
+  }
+
+  function claimChest(ch) {
+    if (claimedChests.indexOf(ch.id) !== -1 || adCount < ch.target) return;
+    claimedChests.push(ch.id);
+    var bonusCoins = Math.round((ch.rp * COIN_DEN) / COIN_NUM);
+    coins += bonusCoins;
+    sfxChest();
+    saveState();
+    updateUI();
+    alert('Selamat! Kamu mendapat bonus Rp' + ch.rp + ' (' + bonusCoins.toLocaleString('id-ID') + ' Koin)!');
+  }
+
+  function idx(x, y) {
+    return y * GRID + x;
+  }
+
+  function spawnFood() {
+    var empty = [];
+    for (var y = 0; y < GRID; y++) {
+      for (var x = 0; x < GRID; x++) {
+        var onSnake = false;
+        for (var k = 0; k < snake.length; k++) {
+          if (snake[k].x === x && snake[k].y === y) { onSnake = true; break; }
+        }
+        if (!onSnake) empty.push({ x: x, y: y });
+      }
+    }
+    if (empty.length === 0) return;
+    var pick = empty[Math.floor(Math.random() * empty.length)];
+    food = { x: pick.x, y: pick.y, gold: Math.random() < 0.2 };
+  }
+
+  function draw() {
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].className = 'cell';
+      cells[i].textContent = '';
+    }
+    var fCell = cells[idx(food.x, food.y)];
+    if (fCell) fCell.classList.add(food.gold ? 'food-gold' : 'food-normal');
+
+    for (var s = 0; s < snake.length; s++) {
+      var c = cells[idx(snake[s].x, snake[s].y)];
+      if (!c) continue;
+      if (s === 0) {
+        c.classList.add('snake-head');
+        c.textContent = '•';
+      } else {
+        c.classList.add('snake-body');
+      }
+    }
+  }
+
+  function getSpeed() {
+    return Math.max(90, 210 - (level - 1) * 15);
+  }
+
+  function resetLoop() {
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(tick, getSpeed());
+  }
+
+  function startGame() {
+    initAudio();
+    startOverlay.classList.add('hidden');
+    document.getElementById('adModal').classList.remove('active');
+    snake = [
+      { x: 6, y: 7 },
+      { x: 5, y: 7 },
+      { x: 4, y: 7 }
+    ];
+    dir = { x: 1, y: 0 };
+    nextDir = { x: 1, y: 0 };
+    score = 0;
+    level = 1;
+    isRunning = true;
+    isOver = false;
+    adDone = false;
+    spawnFood();
+    draw();
+    updateUI();
+    resetLoop();
+    if (musicEnabled) startBGM();
+  }
+
+  function setDir(x, y) {
+    if (!isRunning || isOver) return;
+    if (x === -dir.x && y === -dir.y) return;
+    nextDir = { x: x, y: y };
+  }
+
+  function tick() {
+    if (!isRunning || isOver) return;
+    dir = nextDir;
+    var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID) {
+      return gameOver();
+    }
+    for (var i = 0; i < snake.length; i++) {
+      if (snake[i].x === head.x && snake[i].y === head.y) return gameOver();
     }
     snake.unshift(head);
-    if(head.x===food.x&&head.y===food.y){
-      score+=10;coins+=5;
-      document.getElementById('score').textContent=score;
-      saveCoins();randFood();
-    }else{snake.pop();}
+    if (head.x === food.x && head.y === food.y) {
+      if (food.gold) {
+        score += 3;
+        coins += 150;
+        sfxEat(true);
+      } else {
+        score += 1;
+        coins += 50;
+        sfxEat(false);
+      }
+      if (score > best) best = score;
+      var newLevel = Math.floor(score / 10) + 1;
+      if (newLevel !== level) {
+        level = newLevel;
+        resetLoop();
+      }
+      saveState();
+      updateUI();
+      spawnFood();
+    } else {
+      snake.pop();
+    }
     draw();
   }
-  function draw(){
-    ctx.fillStyle='#2d5a27';ctx.fillRect(0,0,c.width,c.height);
-    ctx.fillStyle='#ff5252';ctx.beginPath();
-    ctx.arc(food.x*box+box/2,food.y*box+box/2,box/2-2,0,Math.PI*2);ctx.fill();
-    snake.forEach((s,i)=>{
-      ctx.fillStyle=i===0?'#cddc39':'#8bc34a';
-      ctx.fillRect(s.x*box+1,s.y*box+1,box-2,box-2);
-    });
+
+  function gameOver() {
+    isOver = true;
+    isRunning = false;
+    if (timerId) clearInterval(timerId);
+    stopBGM();
+    sfxGameOver();
+    document.getElementById('adStatus').textContent = 'Siap memutar iklan...';
+    document.getElementById('adTimer').textContent = '';
+    document.getElementById('btnWatchAd').style.display = 'block';
+    document.getElementById('btnSkipAd').style.display = 'none';
+    document.getElementById('adModal').classList.add('active');
   }
-  function watchAd(){
-    if(window.AndroidBridge&&typeof window.AndroidBridge.showRewardedAd==='function'){
-      setMsg('Memuat iklan...');
+
+  function startAd() {
+    if (window.AndroidBridge && typeof window.AndroidBridge.showRewardedAd === 'function') {
+      document.getElementById('adStatus').textContent = 'Memuat iklan AdMob...';
+      document.getElementById('btnWatchAd').style.display = 'none';
       window.AndroidBridge.showRewardedAd();
-    }else{
-      setMsg('Mode uji: iklan hanya aktif di APK Android.');
+    } else {
+      // Fallback simulasi jika dibuka di browser biasa
+      document.getElementById('btnWatchAd').style.display = 'none';
+      var sec = 5;
+      document.getElementById('adStatus').textContent = 'Memutar iklan (Simulasi)...';
+      document.getElementById('adTimer').textContent = sec + 's';
+      var adInt = setInterval(function() {
+        sec--;
+        if (sec > 0) {
+          document.getElementById('adTimer').textContent = sec + 's';
+        } else {
+          clearInterval(adInt);
+          window.onAdRewarded();
+        }
+      }, 1000);
     }
   }
-  window.onAdRewarded=function(){
-    coins+=50;saveCoins();
-    setMsg('Berhasil! +50 Koin masuk.');
+
+  window.onAdRewarded = function() {
+    if (adDone) return;
+    adDone = true;
+    coins += 11000;
+    adCount += 1;
+    saveState();
+    updateUI();
+    document.getElementById('adStatus').textContent = 'Iklan selesai! Bonus +11.000 Koin siap diklaim.';
+    document.getElementById('adTimer').textContent = '✓';
+    document.getElementById('btnSkipAd').style.display = 'block';
   };
-  window.onAdFailed=function(m){setMsg(m||'Gagal menampilkan iklan.');};
-  startGame();
+
+  window.onAdFailed = function(msg) {
+    document.getElementById('adStatus').textContent = msg || 'Iklan belum tersedia, coba lagi.';
+    document.getElementById('btnWatchAd').style.display = 'block';
+  };
+
+  function claimAndPrepare() {
+    document.getElementById('adModal').classList.remove('active');
+    startOverlay.classList.remove('hidden');
+  }
+
+  function openWithdraw() {
+    document.getElementById('wdRpText').textContent = 'Rp' + coinsToRp(coins).toLocaleString('id-ID');
+    document.getElementById('wdCoinText').textContent = coins.toLocaleString('id-ID');
+    renderHistory();
+    document.getElementById('wdModal').classList.add('active');
+  }
+
+  function closeWithdraw() {
+    document.getElementById('wdModal').classList.remove('active');
+  }
+
+  function renderHistory() {
+    var box = document.getElementById('wdHistory');
+    if (historyList.length === 0) {
+      box.innerHTML = '<div>Belum ada riwayat penarikan.</div>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < historyList.length; i++) {
+      var h = historyList[i];
+      html += '<div>• ' + h.date + ' — Rp' + h.amount.toLocaleString('id-ID') + ' ke ' + h.number + ' (' + h.status + ')</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function submitWithdraw() {
+    var num = document.getElementById('danaNumber').value.trim();
+    var amt = parseInt(document.getElementById('wdAmount').value, 10);
+    var saldoRp = coinsToRp(coins);
+    if (!num || num.length < 10) return alert('Masukkan nomor DANA yang valid!');
+    if (!amt || amt < 23) return alert('Minimal penarikan adalah Rp23!');
+    if (amt > saldoRp) return alert('Saldo tidak mencukupi!');
+    var costCoins = Math.ceil((amt * COIN_DEN) / COIN_NUM);
+    coins = Math.max(0, coins - costCoins);
+    historyList.unshift({
+      date: new Date().toLocaleDateString('id-ID'),
+      amount: amt,
+      number: num,
+      status: 'Diproses'
+    });
+    saveState();
+    updateUI();
+    openWithdraw();
+    alert('Pengajuan tarik DANA sebesar Rp' + amt.toLocaleString('id-ID') + ' berhasil dikirim!');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowUp') setDir(0, -1);
+    else if (e.key === 'ArrowDown') setDir(0, 1);
+    else if (e.key === 'ArrowLeft') setDir(-1, 0);
+    else if (e.key === 'ArrowRight') setDir(1, 0);
+  });
+
+  // Inisialisasi awal
+  snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+  spawnFood();
+  draw();
+  updateUI();
 </script>
 </body>
 </html>
